@@ -44,9 +44,23 @@ export default defineConfig({
           },
         ],
       },
+      includeManifestIcons: false,
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff2,json}'],
-        importScripts: ['push-sw.js?v=1'],
+        // Notifications only. The page, scripts, and styles load from the network.
+        globPatterns: [],
+        navigateFallback: undefined,
+        runtimeCaching: [
+          {
+            urlPattern: ({ request }) => request.mode === "navigate",
+            handler: "NetworkOnly",
+            options: {
+              fetchOptions: {
+                cache: "no-store",
+              },
+            },
+          },
+        ],
+        importScripts: ['push-sw.js?v=2'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
