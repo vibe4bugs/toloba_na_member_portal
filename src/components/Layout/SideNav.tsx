@@ -1,6 +1,6 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
-import { Bell, ClipboardList, Heart, MapPin, User, Users } from "lucide-react";
+import { NavLink, useLocation } from "react-router-dom";
+import { Bell, ClipboardList, Heart, MapPin, Shield, User, Users } from "lucide-react";
 import { api } from "@tolobana/convex-backend/convex/_generated/api";
 import { useAuth } from "../../context/AuthContext";
 import { useAdminReadQuery } from "../../hooks/useDbQuery";
@@ -17,6 +17,7 @@ const accountItem = { to: "/account", label: "Account" };
 
 const SideNav: React.FC = () => {
   const { member } = useAuth();
+  const { pathname } = useLocation();
   const collections = useAdminReadQuery(
     api.hub.listLive,
     member ? { designation: member.designation } : "skip",
@@ -47,15 +48,32 @@ const SideNav: React.FC = () => {
         })}
       </nav>
 
-      <nav className="side-account" aria-label="Account">
-        <NavLink
-          to={accountItem.to}
-          className={({ isActive }) => `side-link ${isActive ? "active" : ""}`}
-        >
-          <User size={16} strokeWidth={1.75} />
-          <span>{accountItem.label}</span>
-        </NavLink>
-      </nav>
+      <div className="side-footer">
+        {member?.is_portal_admin && (
+          <nav aria-label="Admin actions">
+            <NavLink
+              to="/admin"
+              className={() =>
+                `side-link ${
+                  pathname === "/admin" || pathname.startsWith("/hub-collections") ? "active" : ""
+                }`
+              }
+            >
+              <Shield size={16} strokeWidth={1.75} />
+              <span>Admin actions</span>
+            </NavLink>
+          </nav>
+        )}
+        <nav aria-label="Account">
+          <NavLink
+            to={accountItem.to}
+            className={({ isActive }) => `side-link ${isActive ? "active" : ""}`}
+          >
+            <User size={16} strokeWidth={1.75} />
+            <span>{accountItem.label}</span>
+          </NavLink>
+        </nav>
+      </div>
 
       <style>{`
         .side-nav {
@@ -106,8 +124,11 @@ const SideNav: React.FC = () => {
           gap: 2px;
         }
 
-        .side-account {
+        .side-footer {
           margin-top: auto;
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
         }
 
         .side-link {

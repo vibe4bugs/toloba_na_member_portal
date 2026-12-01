@@ -1,6 +1,6 @@
 import React from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { Bell, ClipboardList, Heart, MapPin, User, Users } from "lucide-react";
+import { Bell, ClipboardList, Heart, MapPin, Shield, User, Users } from "lucide-react";
 import { api } from "@tolobana/convex-backend/convex/_generated/api";
 import { useAuth } from "../../context/AuthContext";
 import { useAdminReadQuery } from "../../hooks/useDbQuery";
@@ -16,8 +16,9 @@ const BottomNav: React.FC = () => {
 
   const isHubDetailPage = pathname.startsWith("/hub/") && pathname !== "/hub";
   const isSurveyDetailPage = pathname.startsWith("/surveys/");
+  const isCollectionEditor = pathname.startsWith("/hub-collections/");
 
-  if (isHubDetailPage || isSurveyDetailPage) return null;
+  if (isHubDetailPage || isSurveyDetailPage || isCollectionEditor) return null;
 
   return (
     <nav className="bottom-nav" aria-label="Primary">
@@ -56,6 +57,19 @@ const BottomNav: React.FC = () => {
         >
           <Heart size={18} strokeWidth={1.75} />
           <span>Hub</span>
+        </NavLink>
+      )}
+      {member?.is_portal_admin && (
+        <NavLink
+          to="/admin"
+          className={() =>
+            `tab-item ${
+              pathname === "/admin" || pathname.startsWith("/hub-collections") ? "active" : ""
+            }`
+          }
+        >
+          <Shield size={18} strokeWidth={1.75} />
+          <span>Admin actions</span>
         </NavLink>
       )}
       <NavLink
@@ -104,6 +118,7 @@ const BottomNav: React.FC = () => {
           font-weight: 500;
           letter-spacing: -0.01em;
           line-height: 1.1;
+          text-align: center;
         }
 
         .tab-item.active {
