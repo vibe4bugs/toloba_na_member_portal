@@ -18,6 +18,8 @@ export interface Member {
   is_poc?: boolean;
   /** Secretary or Joint Secretary — logs chapter pledges for their jamaat. */
   is_secretary?: boolean;
+  /** Set on the roster row. Designation does not grant this. */
+  is_portal_admin?: boolean;
 }
 
 interface AuthContextType {
@@ -46,8 +48,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [authLoading, isAuthenticated, me, signOut]);
 
   const isLoading = authLoading || (isAuthenticated && me === undefined);
-  const member = me
-    ? { ...me, is_secretary: isSecretaryRole(me.designation) }
+  const profile = me as (typeof me & { is_portal_admin?: boolean }) | null | undefined;
+  const member = profile
+    ? {
+        ...profile,
+        is_secretary: isSecretaryRole(profile.designation),
+        ...(profile.is_portal_admin === true ? { is_portal_admin: true as const } : {}),
+      }
     : null;
 
   return (
