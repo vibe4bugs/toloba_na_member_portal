@@ -1,28 +1,58 @@
 import React from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { Bell, ClipboardList, Heart, MapPin, Shield, User, Users } from "lucide-react";
-import { api } from "@tolobana/convex-backend/convex/_generated/api";
+import { Bell, ClipboardList, Heart, ListTodo, MapPin, Shield, User, Users } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
-import { useAdminReadQuery } from "../../hooks/useDbQuery";
+import { inParticipate, inToloba } from "./sections";
 
-const items = [
-  { to: "/announcements", label: "Updates", icon: Bell },
-  { to: "/surveys", label: "Surveys", icon: ClipboardList },
-  { to: "/jamaats", label: "Map", icon: MapPin },
-  { to: "/my-jamaat", label: "My Jamaat", icon: Users },
-  { to: "/hub", label: "Hub", icon: Heart, hub: true },
-] as const;
-
-const accountItem = { to: "/account", label: "Account" };
+type Item = {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  active: boolean;
+};
 
 const SideNav: React.FC = () => {
   const { member } = useAuth();
   const { pathname } = useLocation();
-  const collections = useAdminReadQuery(
-    api.hub.listLive,
-    member ? { designation: member.designation } : "skip",
-  );
-  const showHub = (collections?.length ?? 0) > 0;
+
+  const todo: Item[] = [
+    {
+      to: "/surveys",
+      label: "Fill out surveys",
+      icon: ClipboardList,
+      active: pathname.startsWith("/surveys"),
+    },
+    {
+      to: "/hub",
+      label: "Hub & Takhmeem",
+      icon: Heart,
+      active: pathname === "/hub" || pathname.startsWith("/hub/"),
+    },
+  ];
+  if (member?.is_portal_admin) {
+    todo.push({
+      to: "/admin",
+      label: "Admin actions",
+      icon: Shield,
+      active: pathname === "/admin" || pathname.startsWith("/hub-collections"),
+    });
+  }
+
+  const toloba: Item[] = [
+    {
+      to: "/my-jamaat",
+      label: "My Jamaat",
+      icon: Users,
+      active: pathname.startsWith("/my-jamaat"),
+    },
+    {
+      to: "/jamaats",
+      label: "North American Jamiat",
+      icon: MapPin,
+      active: pathname.startsWith("/jamaats"),
+    },
+  ];
 
   return (
     <aside className="side-nav">
@@ -32,48 +62,46 @@ const SideNav: React.FC = () => {
       </div>
 
       <nav className="side-links" aria-label="Primary">
-        {items.map((item) => {
-          if ("hub" in item && item.hub && !showHub) return null;
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) => `side-link ${isActive ? "active" : ""}`}
-            >
-              <Icon size={16} strokeWidth={1.75} />
-              <span>{item.label}</span>
-            </NavLink>
-          );
-        })}
-      </nav>
+        <NavLink
+          to="/announcements"
+          className={({ isActive }) => `side-link ${isActive ? "active" : ""}`}
+        >
+          <Bell size={16} strokeWidth={1.75} />
+          <span>Updates</span>
+        </NavLink>
 
-      <div className="side-footer">
-        {member?.is_portal_admin && (
-          <nav aria-label="Admin actions">
-            <NavLink
-              to="/admin"
-              className={() =>
-                `side-link ${
-                  pathname === "/admin" || pathname.startsWith("/hub-collections") ? "active" : ""
-                }`
-              }
-            >
-              <Shield size={16} strokeWidth={1.75} />
-              <span>Admin actions</span>
-            </NavLink>
-          </nav>
-        )}
-        <nav aria-label="Account">
-          <NavLink
-            to={accountItem.to}
-            className={({ isActive }) => `side-link ${isActive ? "active" : ""}`}
-          >
-            <User size={16} strokeWidth={1.75} />
-            <span>{accountItem.label}</span>
+        <div className={`side-group ${inParticipate(pathname) ? "current" : ""}`}>
+          <NavLink to="/participate" className={() => `side-link ${pathname === "/participate" ? "active" : ""}`}>
+            <ListTodo size={16} strokeWidth={1.75} />
+            <span>Participate</span>
           </NavLink>
-        </nav>
-      </div>
+          <div className="side-sub">
+            {todo.map((item) => (
+              <SubLink key={item.to} item={item} />
+            ))}
+          </div>
+        </div>
+
+        <div className={`side-group ${inToloba(pathname) ? "current" : ""}`}>
+          <NavLink to="/toloba" className={() => `side-link ${pathname === "/toloba" ? "active" : ""}`}>
+            <Users size={16} strokeWidth={1.75} />
+            <span>Toloba NA</span>
+          </NavLink>
+          <div className="side-sub">
+            {toloba.map((item) => (
+              <SubLink key={item.to} item={item} />
+            ))}
+          </div>
+        </div>
+
+        <NavLink
+          to="/account"
+          className={({ isActive }) => `side-link ${isActive ? "active" : ""}`}
+        >
+          <User size={16} strokeWidth={1.75} />
+          <span>Account</span>
+        </NavLink>
+      </nav>
 
       <style>{`
         .side-nav {
@@ -124,11 +152,11 @@ const SideNav: React.FC = () => {
           gap: 2px;
         }
 
-        .side-footer {
-          margin-top: auto;
+        .side-sub {
           display: flex;
           flex-direction: column;
           gap: 2px;
+          margin: 0 0 8px 20px;
         }
 
         .side-link {
@@ -143,6 +171,11 @@ const SideNav: React.FC = () => {
           border-radius: 8px;
         }
 
+        .side-sub .side-link {
+          font-size: 13px;
+          padding: 6px 8px;
+        }
+
         .side-link svg {
           flex-shrink: 0;
         }
@@ -150,6 +183,11 @@ const SideNav: React.FC = () => {
         .side-link:hover {
           background: var(--surface-hover);
           color: var(--ink);
+        }
+
+        .side-group.current > .side-link {
+          color: var(--ink);
+          font-weight: 600;
         }
 
         .side-link.active {
@@ -169,6 +207,16 @@ const SideNav: React.FC = () => {
         }
       `}</style>
     </aside>
+  );
+};
+
+const SubLink: React.FC<{ item: Item }> = ({ item }) => {
+  const Icon = item.icon;
+  return (
+    <NavLink to={item.to} className={() => `side-link ${item.active ? "active" : ""}`}>
+      <Icon size={16} strokeWidth={1.75} />
+      <span>{item.label}</span>
+    </NavLink>
   );
 };
 

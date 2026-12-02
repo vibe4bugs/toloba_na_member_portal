@@ -53,12 +53,12 @@
   --transition-fast: 150ms ease;
   --transition-standard: 200ms ease;
   --nav-width: 0px;
-  --tabbar-height: calc(56px + env(safe-area-inset-bottom, 0px));
+  --tabbar-height: calc(64px + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 768px) {
   :root {
-    --nav-width: 216px;
+    --nav-width: 240px;
     --tabbar-height: 0px;
   }
 }

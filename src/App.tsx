@@ -4,10 +4,13 @@ import { AuthProvider } from "./context/AuthContext";
 import ProtectedLayout from "./components/Layout/ProtectedLayout";
 import HubGate from "./components/Layout/HubGate";
 import AppErrorBoundary from "./components/AppErrorBoundary";
+import OfflineGate from "./components/OfflineGate";
 
 // Pages (to be implemented)
 import Login from "./pages/Login";
 import Announcements from "./pages/Announcements";
+import Participate from "./pages/Participate";
+import Toloba from "./pages/Toloba";
 import Surveys from "./pages/Surveys";
 import SurveyDetail from "./pages/SurveyDetail";
 import Hub from "./pages/Hub";
@@ -26,14 +29,17 @@ function App() {
     <AppErrorBoundary>
       <ConvexClientProvider>
         <AuthProvider>
-          <BrowserRouter>
-            <Routes>
+          <OfflineGate>
+            <BrowserRouter>
+              <Routes>
               <Route path="/login" element={<Login />} />
               <Route path="/collect/:slug" element={<Collect />} />
 
               <Route element={<ProtectedLayout />}>
                 <Route path="/" element={<Navigate to="/announcements" replace />} />
                 <Route path="/announcements" element={<Announcements />} />
+                <Route path="/participate" element={<Participate />} />
+                <Route path="/toloba" element={<Toloba />} />
                 <Route path="/surveys" element={<Surveys />} />
                 <Route path="/surveys/:slug" element={<SurveyDetail />} />
                 <Route element={<HubGate />}>
@@ -51,8 +57,9 @@ function App() {
               </Route>
 
               <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </BrowserRouter>
+              </Routes>
+            </BrowserRouter>
+          </OfflineGate>
         </AuthProvider>
       </ConvexClientProvider>
     </AppErrorBoundary>
