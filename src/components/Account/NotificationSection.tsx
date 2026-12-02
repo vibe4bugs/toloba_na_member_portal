@@ -154,20 +154,29 @@ const NotificationSection: React.FC = () => {
             : null;
   const disabled =
     busy || support === "unknown" || Boolean(note) || (support === "ready" && applicationKey === undefined);
+  const known = support !== "unknown";
 
   return (
     <div className="notify-block">
       <div className="notify-row">
         <span id="notify-label">Notifications</span>
-        <button
-          type="button"
-          className="notify-switch"
-          role="switch"
-          aria-checked={on}
-          aria-labelledby="notify-label"
-          disabled={disabled}
-          onClick={() => void (on ? turnOff() : turnOn())}
-        />
+        <span className="notify-control">
+          {known && (
+            <span id="notify-status" className={on ? "notify-state is-on" : "notify-state"}>
+              {on ? "Enabled" : "Disabled"}
+            </span>
+          )}
+          <button
+            type="button"
+            className="notify-switch"
+            role="switch"
+            aria-checked={on}
+            aria-labelledby="notify-label"
+            aria-describedby={known ? "notify-status" : undefined}
+            disabled={disabled}
+            onClick={() => void (on ? turnOff() : turnOn())}
+          />
+        </span>
       </div>
       {note && <p className="notify-note">{note}</p>}
       {error && (
@@ -184,9 +193,25 @@ const NotificationSection: React.FC = () => {
           min-height: 48px;
         }
 
-        .notify-row span {
+        .notify-row > span:first-child {
           font-size: 15px;
           font-weight: 600;
+        }
+
+        .notify-control {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .notify-state {
+          font-size: 13px;
+          font-weight: 600;
+          color: var(--ink-muted);
+        }
+
+        .notify-state.is-on {
+          color: var(--ink);
         }
 
         .notify-switch {
