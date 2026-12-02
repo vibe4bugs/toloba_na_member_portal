@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { ChevronRight } from "lucide-react";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -26,7 +27,7 @@ function iosSafari() {
   return iosDevice() && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
 }
 
-const InstallApp: React.FC = () => {
+const InstallApp: React.FC<{ variant?: "button" | "row" }> = ({ variant = "button" }) => {
   const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(true);
   const [ios, setIos] = useState(false);
@@ -71,9 +72,16 @@ const InstallApp: React.FC = () => {
 
   return (
     <>
-      <button type="button" className="btn btn-ghost install-app" onClick={() => void install()}>
-        Install the Toloba NA app
-      </button>
+      {variant === "row" ? (
+        <button type="button" className="install-row" onClick={() => void install()}>
+          <span>Add to Home Screen</span>
+          <ChevronRight size={16} />
+        </button>
+      ) : (
+        <button type="button" className="btn btn-ghost install-app" onClick={() => void install()}>
+          Install the Toloba NA app
+        </button>
+      )}
       {helpOpen &&
         createPortal(
         <div className="install-sheet" role="presentation" onClick={() => setHelpOpen(false)}>
@@ -104,6 +112,30 @@ const InstallApp: React.FC = () => {
         .install-app {
           margin-top: 8px;
           width: 100%;
+        }
+
+        .install-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          background: none;
+          border: none;
+          border-top: 1px solid var(--border);
+          margin: 0 -16px;
+          padding: 14px 16px;
+          width: calc(100% + 32px);
+          font-family: inherit;
+          font-size: 15px;
+          font-weight: 600;
+          color: var(--ink);
+          cursor: pointer;
+          text-align: left;
+        }
+
+        .install-row svg {
+          color: var(--ink-muted);
+          flex-shrink: 0;
         }
 
         .install-sheet {

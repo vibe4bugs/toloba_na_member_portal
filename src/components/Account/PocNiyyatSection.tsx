@@ -71,12 +71,14 @@ const PocNiyyatSection: React.FC = () => {
 
   return (
     <section className="poc-section">
-      <h2 className="poc-title">Jamaat niyyat</h2>
+      <h3 className="poc-title">Jamaat niyyat</h3>
       <p className="poc-lead">
         Totals of contributions logged by members under your Coordinator name.
       </p>
 
-      {data === undefined && <p className="poc-muted">Loading totals…</p>}
+      {data === undefined && (
+        <div className="skeleton-block poc-skeleton" role="status" aria-label="Loading totals" />
+      )}
       {error && <p className="poc-error">{error}</p>}
       {data === null && !error && (
         <p className="poc-muted">No POC roster found for your ITS.</p>
@@ -131,10 +133,10 @@ const PocNiyyatSection: React.FC = () => {
 
       <style>{`
         .poc-section {
-          margin-top: 28px;
+          margin-top: 0;
         }
         .poc-title {
-          font-size: 16px;
+          font-size: 15px;
           font-weight: 600;
           margin-bottom: 4px;
         }
@@ -143,9 +145,12 @@ const PocNiyyatSection: React.FC = () => {
           color: var(--ink-muted);
         }
         .poc-lead {
-          color: var(--ink-muted, #5c5c5c);
+          color: var(--ink-muted);
           font-size: 14px;
-          margin: 8px 0 20px;
+          margin: 0 0 16px;
+        }
+        .poc-skeleton {
+          height: 72px;
         }
         .poc-grand {
           margin-bottom: 16px;
@@ -156,6 +161,7 @@ const PocNiyyatSection: React.FC = () => {
           letter-spacing: -0.03em;
           color: var(--ink);
           margin-top: 4px;
+          font-variant-numeric: tabular-nums;
         }
         .poc-jamaat-list {
           list-style: none;
@@ -168,10 +174,10 @@ const PocNiyyatSection: React.FC = () => {
         .poc-jamaat-head {
           width: 100%;
           text-align: left;
-          background: var(--white);
-          border: 1px solid rgba(10, 33, 20, 0.12);
+          background: var(--surface);
+          border: 1px solid var(--border);
           border-radius: var(--radius-sm);
-          padding: 12px 14px;
+          padding: 12px 16px;
           cursor: pointer;
           display: flex;
           flex-direction: column;
@@ -179,21 +185,22 @@ const PocNiyyatSection: React.FC = () => {
         }
         .poc-jamaat-name {
           font-weight: 600;
-          color: var(--navy);
+          color: var(--ink);
           font-size: 14px;
         }
         .poc-jamaat-meta {
           font-size: 12px;
-          color: rgba(10, 33, 20, 0.55);
+          color: var(--ink-muted);
+          font-variant-numeric: tabular-nums;
         }
         .poc-lines {
           list-style: none;
           margin: 0;
-          padding: 8px 12px 12px;
+          padding: 8px 12px 4px;
           font-size: 13px;
         }
-        .poc-muted { color: rgba(10, 33, 20, 0.5); font-size: 13px; }
-        .poc-error { color: var(--error, #b00020); font-size: 13px; }
+        .poc-muted { color: var(--ink-muted); font-size: 13px; }
+        .poc-error { color: var(--danger); font-size: 13px; }
         .kicker {
           color: var(--ink-muted);
           font-size: 13px;
