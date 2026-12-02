@@ -142,65 +142,118 @@ const NotificationSection: React.FC = () => {
 
   const on = subscribed && permission === "granted";
   const blocked = permission === "denied";
+  const note =
+    support === "install"
+      ? "Add Toloba to your Home Screen, then open it from that icon."
+      : support === "unsupported"
+        ? "This browser cannot show notifications."
+        : blocked
+          ? "Notifications are blocked in your phone settings."
+          : support === "ready" && applicationKey === null
+            ? "Notifications are not available on this account yet."
+            : null;
+  const disabled =
+    busy || support === "unknown" || Boolean(note) || (support === "ready" && applicationKey === undefined);
 
   return (
-    <section className="card notifications-card">
-      <div className="profile-row">
-        <span>Notifications</span>
-        <strong>{on ? "On" : blocked ? "Blocked" : "Off"}</strong>
+    <div className="notify-block">
+      <div className="notify-row">
+        <span id="notify-label">Notifications</span>
+        <button
+          type="button"
+          className="notify-switch"
+          role="switch"
+          aria-checked={on}
+          aria-labelledby="notify-label"
+          disabled={disabled}
+          onClick={() => void (on ? turnOff() : turnOn())}
+        />
       </div>
-      <p className="notifications-note">
-        New announcements and surveys, and transfers that involve you.
-      </p>
-      {support === "install" && (
-        <p className="notifications-note">
-          Add Toloba to your Home Screen, then open it from that icon to turn notifications on.
-        </p>
-      )}
-      {support === "unsupported" && (
-        <p className="notifications-note">This browser cannot show notifications.</p>
-      )}
-      {blocked && (
-        <p className="notifications-note">
-          Notifications are blocked. Allow them for Toloba in your phone settings.
-        </p>
-      )}
-      {applicationKey === null && support === "ready" && (
-        <p className="notifications-note">Notifications are not available on this account yet.</p>
-      )}
+      {note && <p className="notify-note">{note}</p>}
       {error && (
         <p className="field-error" role="alert">
           {error}
         </p>
       )}
-      {support === "ready" && !blocked && applicationKey && !on && (
-        <button type="button" className="btn btn-navy" disabled={busy} onClick={turnOn}>
-          {busy ? "Turning on…" : "Turn on notifications"}
-        </button>
-      )}
-      {support === "ready" && on && (
-        <button type="button" className="btn btn-ghost notifications-off" disabled={busy} onClick={turnOff}>
-          {busy ? "Turning off…" : "Turn off notifications"}
-        </button>
-      )}
       <style>{`
-        .notifications-card {
-          margin-top: 16px;
-          padding: 4px 16px 16px;
+        .notify-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          min-height: 48px;
         }
 
-        .notifications-note {
+        .notify-row span {
+          font-size: 15px;
+          font-weight: 600;
+        }
+
+        .notify-switch {
+          position: relative;
+          width: 44px;
+          height: 44px;
+          flex-shrink: 0;
+          border: none;
+          background: transparent;
+          padding: 0;
+          cursor: pointer;
+        }
+
+        .notify-switch:disabled {
+          opacity: 0.45;
+          cursor: not-allowed;
+        }
+
+        .notify-switch::before {
+          content: "";
+          position: absolute;
+          left: 0;
+          top: 8px;
+          width: 44px;
+          height: 28px;
+          border-radius: 999px;
+          background: var(--bg);
+          border: 1px solid var(--border);
+        }
+
+        .notify-switch::after {
+          content: "";
+          position: absolute;
+          top: 11px;
+          left: 3px;
+          width: 22px;
+          height: 22px;
+          border-radius: 50%;
+          background: var(--ink-muted);
+        }
+
+        .notify-switch[aria-checked="true"]::before {
+          background: var(--ink);
+          border-color: var(--ink);
+        }
+
+        .notify-switch[aria-checked="true"]::after {
+          transform: translateX(16px);
+          background: var(--bg);
+        }
+
+        .notify-switch:focus-visible {
+          outline: none;
+        }
+
+        .notify-switch:focus-visible::before {
+          box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--brand);
+        }
+
+        .notify-note {
           margin: 0 0 12px;
           color: var(--ink-secondary);
           font-size: 14px;
           line-height: 1.45;
         }
-
-        .notifications-off {
-          margin-top: 4px;
-        }
       `}</style>
-    </section>
+    </div>
   );
 };
 
