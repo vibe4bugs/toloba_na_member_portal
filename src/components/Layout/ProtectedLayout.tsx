@@ -1,5 +1,5 @@
 import React from "react";
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useLocation, useNavigationType } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import SideNav from "./SideNav";
 import BottomNav from "./BottomNav";
@@ -7,6 +7,8 @@ import BottomNav from "./BottomNav";
 const ProtectedLayout: React.FC = () => {
   const { member, isLoading } = useAuth();
   const location = useLocation();
+  const navigationType = useNavigationType();
+  const enter = navigationType === "PUSH";
 
   if (isLoading) {
     return (
@@ -31,7 +33,7 @@ const ProtectedLayout: React.FC = () => {
     <div className="app-layout">
       <SideNav />
       <main className="main-content">
-        <div key={location.pathname} className="route-outlet-enter">
+        <div key={location.pathname} className={enter ? "route-outlet-enter" : undefined}>
           <Outlet />
         </div>
       </main>

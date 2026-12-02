@@ -439,18 +439,18 @@ textarea::placeholder {
 .list-stagger--gap-sm { gap: 10px; }
 .list-stagger--gap-md { gap: 12px; }
 
-.list-stagger > .list-stagger-item {
+.route-outlet-enter .list-stagger > .list-stagger-item {
   opacity: 0;
   animation: listRowEnter 200ms ease-out forwards;
 }
 
-.list-stagger > .list-stagger-item:nth-child(1) { animation-delay: 0ms; }
-.list-stagger > .list-stagger-item:nth-child(2) { animation-delay: 40ms; }
-.list-stagger > .list-stagger-item:nth-child(3) { animation-delay: 80ms; }
-.list-stagger > .list-stagger-item:nth-child(4) { animation-delay: 120ms; }
-.list-stagger > .list-stagger-item:nth-child(5) { animation-delay: 160ms; }
-.list-stagger > .list-stagger-item:nth-child(6) { animation-delay: 200ms; }
-.list-stagger > .list-stagger-item:nth-child(n + 7) { animation-delay: 220ms; }
+.route-outlet-enter .list-stagger > .list-stagger-item:nth-child(1) { animation-delay: 0ms; }
+.route-outlet-enter .list-stagger > .list-stagger-item:nth-child(2) { animation-delay: 40ms; }
+.route-outlet-enter .list-stagger > .list-stagger-item:nth-child(3) { animation-delay: 80ms; }
+.route-outlet-enter .list-stagger > .list-stagger-item:nth-child(4) { animation-delay: 120ms; }
+.route-outlet-enter .list-stagger > .list-stagger-item:nth-child(5) { animation-delay: 160ms; }
+.route-outlet-enter .list-stagger > .list-stagger-item:nth-child(6) { animation-delay: 200ms; }
+.route-outlet-enter .list-stagger > .list-stagger-item:nth-child(n + 7) { animation-delay: 220ms; }
 
 @keyframes listRowEnter {
   from { opacity: 0; transform: translateY(4px); }
@@ -529,7 +529,7 @@ textarea::placeholder {
     background: var(--cream-deep);
   }
 
-  .list-stagger > .list-stagger-item,
+  .route-outlet-enter .list-stagger > .list-stagger-item,
   .icon-success-pop,
   .route-outlet-enter,
   .page-transition {
