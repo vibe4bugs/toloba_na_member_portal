@@ -5,6 +5,7 @@ import { api } from "@tolobana/convex-backend/convex/_generated/api";
 import type { Id } from "@tolobana/convex-backend/convex/_generated/dataModel";
 import PageMasthead from "../components/Layout/PageMasthead";
 import ListPageSkeleton from "../components/ListPageSkeleton";
+import BottomSheet from "../components/BottomSheet";
 import { messageFrom } from "../lib/messageFrom";
 
 const HubCollections: React.FC = () => {
@@ -109,23 +110,20 @@ const HubCollections: React.FC = () => {
       </div>
 
       {pendingArchive && (
-        <div className="archive-sheet" role="presentation" onClick={() => setPendingArchive(null)}>
-          <div
-            className="archive-panel"
-            role="dialog"
-            aria-labelledby="archive-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <h2 id="archive-title">Archive this collection?</h2>
-            <p>The public link will stop working.</p>
-            <button type="button" className="btn btn-navy" onClick={() => void confirmArchive()}>
-              Archive
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => setPendingArchive(null)}>
-              Cancel
-            </button>
-          </div>
-        </div>
+        <BottomSheet labelledBy="archive-title" onClose={() => setPendingArchive(null)}>
+          {(close) => (
+            <>
+              <h2 id="archive-title">Archive this collection?</h2>
+              <p>The public link will stop working.</p>
+              <button type="button" className="btn btn-navy" onClick={() => void confirmArchive()}>
+                Archive
+              </button>
+              <button type="button" className="btn btn-ghost" onClick={close}>
+                Cancel
+              </button>
+            </>
+          )}
+        </BottomSheet>
       )}
 
       <style>{`
@@ -172,40 +170,6 @@ const HubCollections: React.FC = () => {
           font-size: 13px;
           font-weight: 600;
           cursor: pointer;
-        }
-        .archive-sheet {
-          position: fixed;
-          inset: 0;
-          z-index: 400;
-          background: rgba(9, 9, 11, 0.4);
-          display: flex;
-          align-items: flex-end;
-          justify-content: center;
-        }
-        .archive-panel {
-          width: 100%;
-          background: var(--surface);
-          border: 1px solid var(--border);
-          border-radius: 16px 16px 0 0;
-          padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px));
-        }
-        .archive-panel h2 {
-          font-size: 20px;
-          letter-spacing: -0.03em;
-          margin-bottom: 8px;
-        }
-        .archive-panel p {
-          margin: 0 0 16px;
-          color: var(--ink-secondary);
-        }
-        .archive-panel .btn + .btn { margin-top: 8px; }
-        @media (min-width: 768px) {
-          .archive-sheet { align-items: center; padding: 24px; }
-          .archive-panel {
-            max-width: 420px;
-            border-radius: 12px;
-            padding: 32px 24px;
-          }
         }
       `}</style>
     </div>

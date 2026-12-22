@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { api } from "@tolobana/convex-backend/convex/_generated/api";
 import type { Id } from "@tolobana/convex-backend/convex/_generated/dataModel";
 import ListPageSkeleton from "../components/ListPageSkeleton";
+import NavBar from "../components/Layout/NavBar";
 import { messageFrom } from "../lib/messageFrom";
 
 const TABS = ["live", "details", "share"] as const;
@@ -90,19 +91,32 @@ const HubCollectionEditor: React.FC = () => {
 
   if (!hubId) {
     return (
-      <div className="container" style={{ paddingTop: 24 }}>
-        <p className="meta">Missing collection.</p>
+      <div className="has-navbar">
+        <NavBar title="Collection" />
+        <div className="container" style={{ paddingTop: 24 }}>
+          <p className="meta">Missing collection.</p>
+        </div>
       </div>
     );
   }
 
-  if (data === undefined) return <ListPageSkeleton rows={4} tall />;
+  if (data === undefined) {
+    return (
+      <div className="has-navbar">
+        <NavBar title="Collection" titleVisible={false} />
+        <ListPageSkeleton rows={4} tall />
+      </div>
+    );
+  }
 
   if (data === null) {
     return (
-      <div className="container" style={{ paddingTop: 24 }}>
-        <p className="meta">That collection is no longer available.</p>
-        <Link to="/hub-collections">Back to collections</Link>
+      <div className="has-navbar">
+        <NavBar title="Collection" />
+        <div className="empty-state">
+          <h3>Collection not found</h3>
+          <p className="meta">That collection is no longer available.</p>
+        </div>
       </div>
     );
   }
@@ -110,12 +124,9 @@ const HubCollectionEditor: React.FC = () => {
   const url = slug ? collectUrl(slug) : "";
 
   return (
-    <div className="collection-editor">
-      <div className="container" style={{ paddingTop: 24 }}>
-        <Link to="/hub-collections" className="back-link">
-          Hub collections
-        </Link>
-        <h1>{data.title}</h1>
+    <div className="collection-editor has-navbar">
+      <NavBar title={data.title} />
+      <div className="container" style={{ paddingTop: 16 }}>
         {url ? (
           <p className="meta public-url">
             <a href={url}>{url}</a>
@@ -321,17 +332,6 @@ const HubCollectionEditor: React.FC = () => {
       </div>
 
       <style>{`
-        .collection-editor h1 {
-          font-size: 28px;
-          letter-spacing: -0.03em;
-          margin: 8px 0;
-        }
-        .back-link {
-          color: var(--ink-secondary);
-          font-size: 14px;
-          font-weight: 600;
-          text-decoration: none;
-        }
         .public-url {
           word-break: break-all;
           margin-bottom: 16px;

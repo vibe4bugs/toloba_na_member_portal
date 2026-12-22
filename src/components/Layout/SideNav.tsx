@@ -1,6 +1,6 @@
 import React from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { Bell, ClipboardList, Heart, ListTodo, MapPin, Shield, User, Users } from "lucide-react";
+import { Bell, ClipboardList, Heart, LayoutGrid, MapPin, Shield, User, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { inParticipate, inToloba } from "./sections";
@@ -72,7 +72,7 @@ const SideNav: React.FC = () => {
 
         <div className={`side-group ${inParticipate(pathname) ? "current" : ""}`}>
           <NavLink to="/participate" className={() => `side-link ${pathname === "/participate" ? "active" : ""}`}>
-            <ListTodo size={16} strokeWidth={1.75} />
+            <LayoutGrid size={16} strokeWidth={1.75} />
             <span>Participate</span>
           </NavLink>
           <div className="side-sub">

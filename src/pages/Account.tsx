@@ -70,7 +70,7 @@ const Account: React.FC = () => {
 
         <section className="settings-block" aria-label="Sign out">
           <div className="card settings-group">
-            <button type="button" className="settings-sign-out" onClick={logout}>
+            <button type="button" className="settings-sign-out pressable" onClick={logout}>
               <LogOut size={16} />
               Sign out
             </button>
@@ -95,14 +95,16 @@ const Account: React.FC = () => {
 
         .settings-label {
           font-size: 13px;
-          font-weight: 600;
+          font-weight: 500;
           color: var(--ink-muted);
-          margin: 0 0 8px 4px;
-          letter-spacing: -0.01em;
+          margin: 0 0 8px 16px;
+          letter-spacing: 0;
+          -webkit-user-select: none;
+          user-select: none;
         }
 
         .settings-group {
-          padding: 4px 16px;
+          padding: 0 16px;
         }
 
         .settings-group--about {
@@ -111,9 +113,10 @@ const Account: React.FC = () => {
 
         .settings-field {
           display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          gap: 2px;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          min-height: 48px;
           padding: 12px 0;
           border-bottom: 1px solid var(--border);
         }
@@ -123,14 +126,20 @@ const Account: React.FC = () => {
         }
 
         .settings-field span {
-          font-size: 13px;
-          color: var(--ink-muted);
+          flex-shrink: 0;
+          font-size: 16px;
+          color: var(--ink);
         }
 
         .settings-field strong {
-          font-size: 15px;
-          font-weight: 600;
-          text-align: left;
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          font-size: 16px;
+          font-weight: 400;
+          color: var(--ink-muted);
+          text-align: right;
           font-variant-numeric: tabular-nums;
         }
 
@@ -152,7 +161,8 @@ const Account: React.FC = () => {
         }
 
         .settings-sign-out {
-          width: 100%;
+          width: calc(100% + 32px);
+          margin: 0 -16px;
           height: 48px;
           display: flex;
           align-items: center;
@@ -162,8 +172,8 @@ const Account: React.FC = () => {
           border: none;
           color: var(--danger);
           font-family: inherit;
-          font-size: 15px;
-          font-weight: 600;
+          font-size: 16px;
+          font-weight: 500;
           cursor: pointer;
         }
       `}</style>

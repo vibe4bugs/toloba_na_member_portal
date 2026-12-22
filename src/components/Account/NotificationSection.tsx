@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { makeFunctionReference } from "convex/server";
+import { haptic } from "../../lib/haptics";
 
 const publicKeyQuery = makeFunctionReference<"query", Record<string, never>, string | null>(
   "push:publicKey",
@@ -174,7 +175,10 @@ const NotificationSection: React.FC = () => {
             aria-labelledby="notify-label"
             aria-describedby={known ? "notify-status" : undefined}
             disabled={disabled}
-            onClick={() => void (on ? turnOff() : turnOn())}
+            onClick={() => {
+              haptic();
+              void (on ? turnOff() : turnOn());
+            }}
           />
         </span>
       </div>
@@ -194,8 +198,7 @@ const NotificationSection: React.FC = () => {
         }
 
         .notify-row > span:first-child {
-          font-size: 15px;
-          font-weight: 600;
+          font-size: 16px;
         }
 
         .notify-control {

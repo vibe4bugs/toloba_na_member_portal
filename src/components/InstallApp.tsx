@@ -1,31 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { ChevronRight } from "lucide-react";
+import BottomSheet from "./BottomSheet";
+import { installedApp, iosDevice, iosSafari } from "../lib/device";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
-
-function installedApp() {
-  return (
-    window.matchMedia("(display-mode: standalone)").matches ||
-    ("standalone" in navigator &&
-      (navigator as Navigator & { standalone?: boolean }).standalone === true)
-  );
-}
-
-function iosDevice() {
-  const ua = navigator.userAgent;
-  return (
-    /iPad|iPhone|iPod/.test(ua) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
-  );
-}
-
-function iosSafari() {
-  return iosDevice() && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
-}
 
 const InstallApp: React.FC<{ variant?: "button" | "row" }> = ({ variant = "button" }) => {
   const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(null);
@@ -73,7 +54,7 @@ const InstallApp: React.FC<{ variant?: "button" | "row" }> = ({ variant = "butto
   return (
     <>
       {variant === "row" ? (
-        <button type="button" className="install-row" onClick={() => void install()}>
+        <button type="button" className="install-row pressable" onClick={() => void install()}>
           <span>Add to Home Screen</span>
           <ChevronRight size={16} />
         </button>
@@ -82,31 +63,26 @@ const InstallApp: React.FC<{ variant?: "button" | "row" }> = ({ variant = "butto
           Install the Toloba NA app
         </button>
       )}
-      {helpOpen &&
-        createPortal(
-        <div className="install-sheet" role="presentation" onClick={() => setHelpOpen(false)}>
-          <div
-            className="install-panel"
-            role="dialog"
-            aria-labelledby="install-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <h2 id="install-title">Install Toloba NA</h2>
-            {safari ? (
-              <ol>
-                <li>Tap the Share button in Safari.</li>
-                <li>Tap Add to Home Screen.</li>
-                <li>Tap Add.</li>
-              </ol>
-            ) : (
-              <p>Open this page in Safari, then use Share and Add to Home Screen.</p>
-            )}
-            <button type="button" className="btn btn-navy" onClick={() => setHelpOpen(false)}>
-              Done
-            </button>
-          </div>
-        </div>,
-        document.body,
+      {helpOpen && (
+        <BottomSheet labelledBy="install-title" onClose={() => setHelpOpen(false)}>
+          {(close) => (
+            <>
+              <h2 id="install-title">Install Toloba NA</h2>
+              {safari ? (
+                <ol className="install-steps">
+                  <li>Tap the Share button in Safari.</li>
+                  <li>Tap Add to Home Screen.</li>
+                  <li>Tap Add.</li>
+                </ol>
+              ) : (
+                <p>Open this page in Safari, then use Share and Add to Home Screen.</p>
+              )}
+              <button type="button" className="btn btn-navy" onClick={close}>
+                Done
+              </button>
+            </>
+          )}
+        </BottomSheet>
       )}
       <style>{`
         .install-app {
@@ -123,11 +99,11 @@ const InstallApp: React.FC<{ variant?: "button" | "row" }> = ({ variant = "butto
           border: none;
           border-top: 1px solid var(--border);
           margin: 0 -16px;
-          padding: 14px 16px;
+          padding: 12px 16px;
+          min-height: 48px;
           width: calc(100% + 32px);
           font-family: inherit;
-          font-size: 15px;
-          font-weight: 600;
+          font-size: 16px;
           color: var(--ink);
           cursor: pointer;
           text-align: left;
@@ -138,56 +114,12 @@ const InstallApp: React.FC<{ variant?: "button" | "row" }> = ({ variant = "butto
           flex-shrink: 0;
         }
 
-        .install-sheet {
-          position: fixed;
-          inset: 0;
-          z-index: 400;
-          background: rgba(9, 9, 11, 0.4);
-          display: flex;
-          align-items: flex-end;
-          justify-content: center;
-        }
-
-        .install-panel {
-          width: 100%;
-          background: var(--surface);
-          border: 1px solid var(--border);
-          border-radius: 16px 16px 0 0;
-          padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px));
-        }
-
-        .install-panel h2 {
-          font-size: 20px;
-          margin-bottom: 12px;
-        }
-
-        .install-panel ol,
-        .install-panel p {
-          margin: 0 0 16px;
-          color: var(--ink-secondary);
-          font-size: 15px;
-          line-height: 1.45;
-        }
-
-        .install-panel ol {
+        .install-steps {
           padding-left: 20px;
         }
 
-        .install-panel li + li {
+        .install-steps li + li {
           margin-top: 8px;
-        }
-
-        @media (min-width: 768px) {
-          .install-sheet {
-            align-items: center;
-            padding: 24px;
-          }
-
-          .install-panel {
-            max-width: 420px;
-            border-radius: 12px;
-            padding: 32px 24px;
-          }
         }
       `}</style>
     </>

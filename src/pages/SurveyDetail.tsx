@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { api } from "@tolobana/convex-backend/convex/_generated/api";
 import type { Doc, Id } from "@tolobana/convex-backend/convex/_generated/dataModel";
 import { useAuth } from "../context/AuthContext";
-import { ArrowLeft } from "lucide-react";
 import { useAdminMutation, useAdminReadQuery } from "../hooks/useDbQuery";
 import ListPageSkeleton from "../components/ListPageSkeleton";
+import NavBar from "../components/Layout/NavBar";
+import { useBack } from "../lib/navigation";
+import { haptic } from "../lib/haptics";
 
 const SurveyDetail: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const navigate = useNavigate();
+  const back = useBack();
   const { member } = useAuth();
 
   const form = useAdminReadQuery(api.surveys.getBySlug, slug ? { slug } : "skip");
@@ -47,7 +49,8 @@ const SurveyDetail: React.FC = () => {
 
   if (stableForm === undefined || stableQuestions === undefined) {
     return (
-      <div style={{ minHeight: "100vh", background: "var(--cream)" }}>
+      <div className="has-navbar" style={{ minHeight: "100vh", background: "var(--cream)" }}>
+        <NavBar title="Survey" titleVisible={false} />
         <ListPageSkeleton rows={5} tall />
       </div>
     );
@@ -55,10 +58,12 @@ const SurveyDetail: React.FC = () => {
 
   if (stableForm === null) {
     return (
-      <div className="container" style={{ textAlign: 'center', paddingTop: '100px' }}>
-        <h2 className="display-font">Survey not found</h2>
-        <p className="meta" style={{ margin: '16px 0' }}>This survey is no longer available.</p>
-        <button onClick={() => navigate("/surveys")} className="btn btn-navy">Back to Surveys</button>
+      <div className="has-navbar">
+        <NavBar title="Survey" />
+        <div className="empty-state">
+          <h3>Survey not found</h3>
+          <p className="meta">This survey is no longer available.</p>
+        </div>
       </div>
     );
   }
@@ -89,6 +94,7 @@ const SurveyDetail: React.FC = () => {
         answers: formattedAnswers
       });
 
+      haptic("success");
       setIsSuccess(true);
     } catch (err: unknown) {
       const message =
@@ -121,7 +127,7 @@ const SurveyDetail: React.FC = () => {
           <p className="kicker">Response recorded</p>
           <h1 className="success-title">Your submission has been saved.</h1>
           <p className="success-subtitle">Thank you. You can close this survey.</p>
-          <button onClick={() => navigate("/surveys")} className="btn btn-navy">
+          <button onClick={() => back()} className="btn btn-navy">
             Back to surveys
           </button>
         </div>
@@ -174,16 +180,8 @@ const SurveyDetail: React.FC = () => {
   }
 
   return (
-    <div className="survey-detail-page">
-      <header className="sticky-header">
-        <div className="header-container">
-          <button onClick={() => navigate("/surveys")} className="back-link">
-            <ArrowLeft size={20} />
-          </button>
-          <h1 className="display-font">{stableForm.title}</h1>
-        </div>
-        <div className="double-rule-thin"></div>
-      </header>
+    <div className="survey-detail-page has-navbar">
+      <NavBar title={stableForm.title} />
 
       <div className="container form-container">
         <form onSubmit={handleSubmit}>
@@ -229,54 +227,10 @@ const SurveyDetail: React.FC = () => {
         .survey-detail-page {
           background-color: var(--cream);
           min-height: 100vh;
-          padding-top: calc(64px + env(safe-area-inset-top, 0px));
         }
-
-        .sticky-header {
-          position: fixed;
-          top: 0;
-          left: var(--nav-width);
-          right: 0;
-          background: var(--bg);
-          border-bottom: 1px solid var(--border);
-          padding-top: env(safe-area-inset-top, 0px);
-          z-index: 100;
-        }
-
-        .header-container {
-          max-width: 600px;
-          margin: 0 auto;
-          height: 64px;
-          display: flex;
-          align-items: center;
-          padding: 0 20px;
-          gap: 16px;
-        }
-
-        .header-container h1 {
-          color: var(--ink);
-          font-size: 16px;
-          font-weight: 600;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-
-        .back-link {
-          background: none;
-          border: none;
-          color: var(--ink);
-          display: flex;
-          align-items: center;
-          padding: 8px;
-          margin-left: -8px;
-          cursor: pointer;
-        }
-
-        .double-rule-thin { display: none; }
 
         .form-container {
-          padding-top: 28px;
+          padding-top: 24px;
           padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px));
         }
 
@@ -295,13 +249,19 @@ const SurveyDetail: React.FC = () => {
 
         .submit-bar {
           position: fixed;
-          bottom: 0;
+          bottom: var(--keyboard-inset);
           left: var(--nav-width);
           right: 0;
-          background: var(--surface);
+          background: var(--bar-bg);
+          -webkit-backdrop-filter: saturate(180%) blur(20px);
+          backdrop-filter: saturate(180%) blur(20px);
           border-top: 1px solid var(--border);
           padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
           z-index: 110;
+        }
+
+        .keyboard-open .submit-bar {
+          padding-bottom: 12px;
         }
 
         @media (min-width: 768px) {
@@ -347,7 +307,11 @@ const QuestionInput: React.FC<{
             <div 
               key={opt} 
               className={`choice-row ${stringValue === opt ? "selected" : ""}`}
-              onClick={() => !disabled && onChange(opt)}
+              onClick={() => {
+                if (disabled) return;
+                haptic();
+                onChange(opt);
+              }}
             >
               <div className="choice-indicator">
                 <div className="choice-inner" />
@@ -374,6 +338,7 @@ const QuestionInput: React.FC<{
       const selected = Array.isArray(value) ? value : [];
       const toggle = (opt: string) => {
         if (disabled) return;
+        haptic();
         if (selected.includes(opt)) {
           onChange(selected.filter((item) => item !== opt));
           return;
@@ -432,14 +397,22 @@ const QuestionInput: React.FC<{
           <button 
             type="button" 
             className={`choice-btn ${stringValue === "Yes" ? "selected" : ""}`}
-            onClick={() => !disabled && onChange("Yes")}
+            onClick={() => {
+              if (disabled) return;
+              haptic();
+              onChange("Yes");
+            }}
           >
             Yes
           </button>
           <button 
             type="button" 
             className={`choice-btn ${stringValue === "No" ? "selected" : ""}`}
-            onClick={() => !disabled && onChange("No")}
+            onClick={() => {
+              if (disabled) return;
+              haptic();
+              onChange("No");
+            }}
           >
             No
           </button>
