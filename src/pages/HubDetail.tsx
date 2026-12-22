@@ -1,14 +1,15 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { api } from "@tolobana/convex-backend/convex/_generated/api";
 import type { FunctionReference } from "convex/server";
 import { ConvexError } from "convex/values";
 import { useAuth } from "../context/AuthContext";
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import ProgressBar from "../components/Hub/ProgressBar";
 import ZellePayFlow from "../components/Hub/ZellePayFlow";
 import { useAdminAction, useAdminReadQuery } from "../hooks/useDbQuery";
 import ListPageSkeleton from "../components/ListPageSkeleton";
+import NavBar from "../components/Layout/NavBar";
 import type { Id } from "@tolobana/convex-backend/convex/_generated/dataModel";
 
 type RosterMember = {
@@ -51,7 +52,6 @@ function convexErrorMessage(err: unknown, fallback: string): string {
 
 const HubDetail: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const navigate = useNavigate();
   const { member } = useAuth();
 
   const collection = useAdminReadQuery(
@@ -156,7 +156,8 @@ const HubDetail: React.FC = () => {
 
   if (collection === undefined) {
     return (
-      <div style={{ minHeight: "100vh", background: "var(--cream)" }}>
+      <div className="has-navbar" style={{ minHeight: "100vh", background: "var(--cream)" }}>
+        <NavBar title="Collection" titleVisible={false} />
         <ListPageSkeleton rows={3} />
       </div>
     );
@@ -164,10 +165,12 @@ const HubDetail: React.FC = () => {
 
   if (collection === null) {
     return (
-      <div className="container" style={{ textAlign: 'center', paddingTop: '100px' }}>
-        <h2 className="display-font">Collection not found</h2>
-        <p className="meta" style={{ margin: '16px 0' }}>This collection is no longer active.</p>
-        <button onClick={() => navigate("/hub")} className="btn btn-navy">Back to Hub</button>
+      <div className="has-navbar">
+        <NavBar title="Collection" />
+        <div className="empty-state">
+          <h3>Collection not found</h3>
+          <p className="meta">This collection is no longer active.</p>
+        </div>
       </div>
     );
   }
@@ -319,18 +322,10 @@ const HubDetail: React.FC = () => {
   const targetValue = targetMatch ? parseInt(targetMatch[1].replace(/,/g, '')) : 0;
 
   return (
-    <div className="hub-detail-page">
-      <header className="sticky-header">
-        <div className="header-container">
-          <button onClick={() => navigate("/hub")} className="back-link">
-            <ArrowLeft size={20} />
-          </button>
-          <h1 className="display-font">{collection.title}</h1>
-        </div>
-        <div className="double-rule-thin"></div>
-      </header>
+    <div className="hub-detail-page has-navbar">
+      <NavBar title={collection.title} />
 
-      <div className="container" style={{ paddingTop: '28px' }}>
+      <div className="container" style={{ paddingTop: 24 }}>
         <section className="card hero-panel">
           <h2 className="hero-title">{collection.title}</h2>
           <div className="hero-stats">
@@ -660,51 +655,7 @@ const HubDetail: React.FC = () => {
         .hub-detail-page {
           background-color: var(--cream);
           min-height: 100vh;
-          padding-top: calc(64px + env(safe-area-inset-top, 0px));
         }
-
-        .sticky-header {
-          position: fixed;
-          top: 0;
-          left: var(--nav-width);
-          right: 0;
-          background: var(--bg);
-          border-bottom: 1px solid var(--border);
-          padding-top: env(safe-area-inset-top, 0px);
-          z-index: 100;
-        }
-
-        .header-container {
-          max-width: 600px;
-          margin: 0 auto;
-          height: 64px;
-          display: flex;
-          align-items: center;
-          padding: 0 20px;
-          gap: 16px;
-        }
-
-        .header-container h1 {
-          color: var(--ink);
-          font-size: 16px;
-          font-weight: 600;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-
-        .back-link {
-          background: none;
-          border: none;
-          color: var(--ink);
-          display: flex;
-          align-items: center;
-          padding: 8px;
-          margin-left: -8px;
-          cursor: pointer;
-        }
-
-        .double-rule-thin { display: none; }
 
         .hero-panel {
           padding: 20px;

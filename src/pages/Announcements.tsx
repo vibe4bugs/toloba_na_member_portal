@@ -3,11 +3,16 @@ import { api } from "@tolobana/convex-backend/convex/_generated/api";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import PageMasthead from "../components/Layout/PageMasthead";
 import ListPageSkeleton from "../components/ListPageSkeleton";
+import SwipeRow from "../components/SwipeRow";
 import { useAdminReadQuery } from "../hooks/useDbQuery";
+import { useReadAnnouncements } from "../lib/readState";
 
 const Announcements: React.FC = () => {
   const announcements = useAdminReadQuery(api.announcements.listLive);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const { isRead, setRead } = useReadAnnouncements(
+    announcements?.map((ann: { _id: string }) => ann._id),
+  );
 
   const formatDate = (timestamp: number, full: boolean = false) => {
     const date = new Date(timestamp);
@@ -48,7 +53,7 @@ const Announcements: React.FC = () => {
     <div className="announcements-page">
       <PageMasthead title="Updates" subtitle="Latest from Toloba NA" />
 
-      <div className="container" style={{ paddingTop: 20 }}>
+      <div className="container" style={{ paddingTop: 16 }}>
         {displayAnnouncements.length === 0 ? (
           <div className="empty-state">
             <h3>No announcements yet</h3>
@@ -58,27 +63,41 @@ const Announcements: React.FC = () => {
           <div className="list-stagger list-stagger--gap-sm">
             {displayAnnouncements.map((ann: any) => {
               const open = expandedId === ann._id;
+              const read = isRead(ann._id);
               return (
-                <article key={ann._id} className="card announcement-card list-stagger-item">
-                  <button
-                    type="button"
-                    className="announcement-toggle"
-                    aria-expanded={open}
-                    onClick={() => setExpandedId(open ? null : ann._id)}
-                  >
-                    <div className="announcement-top">
-                      <h2>{ann.title}</h2>
-                      <time dateTime={new Date(ann.created_at).toISOString()}>
-                        {formatDate(ann.created_at, open)}
-                      </time>
-                    </div>
-                    <p className={`preview-content ${open ? "expanded" : ""}`}>{ann.body}</p>
-                    <span className="expand-action">
-                      {open ? "Show less" : "Show more"}
-                      {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                    </span>
-                  </button>
-                </article>
+                <SwipeRow
+                  key={ann._id}
+                  className="card announcement-card"
+                  actionLabel={read ? "Mark unread" : "Mark read"}
+                  onAction={() => setRead(ann._id, !read)}
+                >
+                  <article className={read ? "" : "is-unread"}>
+                    <button
+                      type="button"
+                      className="announcement-toggle pressable"
+                      aria-expanded={open}
+                      onClick={() => {
+                        setExpandedId(open ? null : ann._id);
+                        if (!open) setRead(ann._id, true);
+                      }}
+                    >
+                      <div className="announcement-top">
+                        <h2>
+                          {!read && <span className="unread-dot" aria-label="Unread" />}
+                          {ann.title}
+                        </h2>
+                        <time dateTime={new Date(ann.created_at).toISOString()}>
+                          {formatDate(ann.created_at, open)}
+                        </time>
+                      </div>
+                      <p className={`preview-content ${open ? "expanded" : ""}`}>{ann.body}</p>
+                      <span className="expand-action">
+                        {open ? "Show less" : "Show more"}
+                        {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                      </span>
+                    </button>
+                  </article>
+                </SwipeRow>
               );
             })}
           </div>
@@ -97,7 +116,7 @@ const Announcements: React.FC = () => {
         .announcement-toggle {
           width: 100%;
           text-align: left;
-          background: none;
+          background: var(--surface);
           border: none;
           padding: 16px;
           cursor: pointer;
@@ -115,8 +134,22 @@ const Announcements: React.FC = () => {
 
         .announcement-top h2 {
           font-size: 16px;
-          font-weight: 600;
+          font-weight: 500;
           letter-spacing: -0.01em;
+        }
+
+        .is-unread .announcement-top h2 {
+          font-weight: 700;
+        }
+
+        .unread-dot {
+          display: inline-block;
+          width: 8px;
+          height: 8px;
+          margin: 0 8px 2px 0;
+          border-radius: 50%;
+          background: var(--ink);
+          vertical-align: middle;
         }
 
         .announcement-top time {
@@ -137,6 +170,8 @@ const Announcements: React.FC = () => {
         .preview-content.expanded {
           max-height: none;
           white-space: pre-wrap;
+          -webkit-user-select: text;
+          user-select: text;
         }
 
         .expand-action {
@@ -146,7 +181,7 @@ const Announcements: React.FC = () => {
           margin-top: 12px;
           font-size: 13px;
           font-weight: 600;
-          color: var(--brand);
+          color: var(--ink-secondary);
         }
       `}</style>
     </div>
