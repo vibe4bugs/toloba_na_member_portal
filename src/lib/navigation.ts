@@ -19,6 +19,15 @@ export const TAB_ROOTS: Record<Tab, string> = {
   account: "/account",
 };
 
+/** Admin lists and the back label their detail pages show. */
+const ADMIN_SECTIONS: [string, string][] = [
+  ["/admin/announcements", "Announcements"],
+  ["/admin/surveys", "Surveys"],
+  ["/admin/payments", "Payments"],
+  ["/admin/members", "Members"],
+  ["/admin/admins", "Admins"],
+];
+
 export function routeInfo(pathname: string): RouteInfo {
   const base = { hideTabBar: false, refreshable: false };
   const under = (prefix: string) => pathname.startsWith(`${prefix}/`);
@@ -34,6 +43,14 @@ export function routeInfo(pathname: string): RouteInfo {
   }
   if (pathname === "/hub") {
     return { ...base, tab: "participate", depth: 1, parent: { to: "/participate", label: "Participate" }, refreshable: true };
+  }
+  for (const [section, label] of ADMIN_SECTIONS) {
+    if (under(section)) {
+      return { ...base, tab: "participate", depth: 3, parent: { to: section, label }, hideTabBar: true };
+    }
+    if (pathname === section) {
+      return { ...base, tab: "participate", depth: 2, parent: { to: "/admin", label: "Admin" }, refreshable: true };
+    }
   }
   if (pathname === "/admin") {
     return { ...base, tab: "participate", depth: 1, parent: { to: "/participate", label: "Participate" } };

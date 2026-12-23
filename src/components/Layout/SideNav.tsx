@@ -35,7 +35,10 @@ const SideNav: React.FC = () => {
       to: "/admin",
       label: "Admin actions",
       icon: Shield,
-      active: pathname === "/admin" || pathname.startsWith("/hub-collections"),
+      active:
+        pathname === "/admin" ||
+        pathname.startsWith("/admin/") ||
+        pathname.startsWith("/hub-collections"),
     });
   }
 

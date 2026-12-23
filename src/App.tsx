@@ -23,6 +23,14 @@ import AdminActions from "./pages/AdminActions";
 import HubCollections from "./pages/HubCollections";
 import HubCollectionEditor from "./pages/HubCollectionEditor";
 import PortalAdminGate from "./components/Layout/PortalAdminGate";
+import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
+import AdminAnnouncementEditor from "./pages/admin/AdminAnnouncementEditor";
+import AdminSurveys from "./pages/admin/AdminSurveys";
+import AdminSurveyEditor from "./pages/admin/AdminSurveyEditor";
+import AdminPayments from "./pages/admin/AdminPayments";
+import AdminMembers from "./pages/admin/AdminMembers";
+import AdminMemberEditor from "./pages/admin/AdminMemberEditor";
+import AdminPortalAdmins from "./pages/admin/AdminPortalAdmins";
 
 function App() {
   return (
@@ -53,6 +61,14 @@ function App() {
                   <Route path="/admin" element={<AdminActions />} />
                   <Route path="/hub-collections" element={<HubCollections />} />
                   <Route path="/hub-collections/:hubId" element={<HubCollectionEditor />} />
+                  <Route path="/admin/announcements" element={<AdminAnnouncements />} />
+                  <Route path="/admin/announcements/:announcementId" element={<AdminAnnouncementEditor />} />
+                  <Route path="/admin/surveys" element={<AdminSurveys />} />
+                  <Route path="/admin/surveys/:formId" element={<AdminSurveyEditor />} />
+                  <Route path="/admin/payments" element={<AdminPayments />} />
+                  <Route path="/admin/members" element={<AdminMembers />} />
+                  <Route path="/admin/members/:itsNumber" element={<AdminMemberEditor />} />
+                  <Route path="/admin/admins" element={<AdminPortalAdmins />} />
                 </Route>
               </Route>
 
