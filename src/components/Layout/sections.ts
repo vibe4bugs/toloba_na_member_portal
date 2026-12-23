@@ -5,6 +5,7 @@ export function inParticipate(pathname: string) {
     pathname === "/hub" ||
     pathname.startsWith("/hub/") ||
     pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
     pathname.startsWith("/hub-collections")
   );
 }
